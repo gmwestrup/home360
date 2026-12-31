@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+
+# Runtime data this app creates (your household records - never commit these)
+data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.log
+home360-backup-*.db
+
+# Local override and scratch files
+docker-compose.override.yml
+.env
+notes.md
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# JavaScript builds, packaging and private backups
+node_modules/
+release/
+.verify/
+*.exe
+*.zip
+*.dump
+*.sqlite-wal
+*.sqlite-shm
+.env.*
+!**/.env.example

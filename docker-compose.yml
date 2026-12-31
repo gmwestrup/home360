@@ -1,0 +1,38 @@
+services:
+  home360:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${HOME360_BIND:-127.0.0.1}:${HOME360_PORT:-8080}:8080"
+    environment:
+      HOME360_DATABASE: postgres
+      PGHOST: db
+      PGUSER: home360
+      PGDATABASE: home360
+      PGPASSWORD: ${HOME360_DB_PASSWORD:?Set HOME360_DB_PASSWORD in the stack environment}
+      HOME360_SETUP_CODE: ${HOME360_SETUP_CODE:-}
+      HOME360_SECURE_COOKIE: ${HOME360_SECURE_COOKIE:-false}
+      TZ: ${TZ:-UTC}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: home360
+      POSTGRES_DB: home360
+      POSTGRES_PASSWORD: ${HOME360_DB_PASSWORD:?Set HOME360_DB_PASSWORD in the stack environment}
+    volumes:
+      - home360-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U home360 -d home360"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+volumes:
+  home360-postgres:
+
+

@@ -1,0 +1,107 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - package-lock.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      exists: ${{ steps.release.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Read versions and check existing release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(python tools/version.py)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if git show-ref --verify --quiet "refs/tags/v$v"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if output=$(gh api --include "repos/$GITHUB_REPOSITORY/releases/tags/v$v" 2>&1); then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$output" == *"HTTP/2.0 404"* || "$output" == *"HTTP 404"* || "$output" == *"HTTP/1.1 404"* ]]; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$output" >&2
+            exit 1
+          fi
+
+  windows:
+    needs: check
+    if: needs.check.outputs.exists == 'false'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - run: npm test
+      - run: npm run package:windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: home360-windows
+          path: release/Home360-Windows-x64.exe
+          if-no-files-found: error
+
+  release:
+    needs: [check, windows]
+    if: needs.check.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: home360-windows
+          path: binaries
+      - name: Prepare notes and archives
+        run: |
+          set -euo pipefail
+          python tools/changelog_section.py "$VERSION" > notes.md
+          printf '\n---\n**Downloads**\n\n- Full source and Windows executable\n- Docker source and Portainer configuration\n- Windows executable with setup and checksum\n- Docker image: ghcr.io/gmwestrup/home360:%s\n' "$VERSION" >> notes.md
+          python tools/release_archives.py --output release --exe binaries/Home360-Windows-x64.exe --all-editions
+      - name: Create release and dispatch Docker publication
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" release/*.zip release/SHA256SUMS.txt binaries/Home360-Windows-x64.exe \
+            --title "Home360 v$VERSION" --notes-file notes.md --target "$GITHUB_SHA"
+          gh workflow run docker-publish.yml --ref "v$VERSION"
+

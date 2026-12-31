@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<section class="stats">
+  <div class="stat"><span>Items tracked</span><strong>{{ item_count }}</strong></div>
+  <div class="stat"><span>Needs attention</span><strong>{{ due_tasks|length }}</strong></div>
+  <div class="stat"><span>Warranties to watch</span><strong>{{ warranties|length }}</strong></div>
+  <div class="stat"><span>Recurring per month</span><strong>${{ "%.2f"|format(monthly_total) }}</strong></div>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2>Maintenance needing attention</h2>
+    {% if due_tasks %}
+    <ul class="list">
+      {% for t in due_tasks %}
+      <li>
+        <div>
+          <a href="{{ url_for('item_detail', item_id=t.item_id) }}">{{ t.item_name }}</a> — {{ t.title }}
+          <div class="muted">Every {{ t.interval_days }} days</div>
+        </div>
+        <div class="right">
+          {% if t.state == 'never' %}<span class="pill warn">Never done</span>
+          {% elif t.days_left < 0 %}<span class="pill bad">{{ -t.days_left }}d overdue</span>
+          {% elif t.days_left == 0 %}<span class="pill warn">Due today</span>
+          {% else %}<span class="pill warn">Due in {{ t.days_left }}d</span>{% endif %}
+          <form class="inline" method="post" action="{{ url_for('task_done', task_id=t.id) }}">
+            <input type="hidden" name="back" value="dashboard">
+            <button class="small">Done</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">Nothing due. Everything is on track.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Warranties expiring within 90 days</h2>
+    {% if warranties %}
+    <ul class="list">
+      {% for w in warranties %}
+      <li>
+        <div>
+          <a href="{{ url_for('item_detail', item_id=w.item_id) }}">{{ w.item_name }}</a>
+          — {{ w.provider or 'warranty' }}
+          <div class="muted">Expires {{ w.expires_on }}</div>
+        </div>
+        {% if w.days_left < 0 %}<span class="pill bad">expired</span>
+        {% else %}<span class="pill warn">{{ w.days_left }}d left</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No warranties ending soon.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Bills and subscriptions renewing soon</h2>
+    {% if renewals %}
+    <ul class="list">
+      {% for r in renewals %}
+      <li>
+        <div>
+          <strong>{{ r.name }}</strong> · ${{ "%.2f"|format(r.amount) }} {{ r.frequency }}
+          <div class="muted">{{ r.next_due }}{% if r.item_name %} · {{ r.item_name }}{% endif %}</div>
+        </div>
+        <div class="right">
+          {% if r.days_left < 0 %}<span class="pill bad">{{ -r.days_left }}d overdue</span>
+          {% else %}<span class="pill warn">{{ r.days_left }}d</span>{% endif %}
+          <form class="inline" method="post" action="{{ url_for('recurring_renewed', rec_id=r.id) }}">
+            <input type="hidden" name="back" value="dashboard">
+            <button class="small">Renewed</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">Nothing renewing in the next 30 days.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

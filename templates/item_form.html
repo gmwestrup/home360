@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="card form"
+      action="{% if item_id is defined %}{{ url_for('item_edit', item_id=item_id) }}{% else %}{{ url_for('item_new') }}{% endif %}">
+  <label>Name *<input name="name" required value="{{ item.get('name') or '' }}"></label>
+  <label>Category
+    <select name="category">
+      {% for c in categories %}<option {% if item.get('category') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="row">
+    <label>Brand<input name="brand" value="{{ item.get('brand') or '' }}"></label>
+    <label>Model<input name="model" value="{{ item.get('model') or '' }}"></label>
+    <label>Serial number<input name="serial" value="{{ item.get('serial') or '' }}"></label>
+  </div>
+  <div class="row">
+    <label>Location / room<input name="location" placeholder="Kitchen, garage…" value="{{ item.get('location') or '' }}"></label>
+    <label>Purchase date<input type="date" name="purchase_date" value="{{ item.get('purchase_date') or '' }}"></label>
+    <label>Purchase price<input name="purchase_price" inputmode="decimal" placeholder="0.00" value="{{ item.get('purchase_price') or '' }}"></label>
+  </div>
+  <label>Notes<textarea name="notes" rows="3">{{ item.get('notes') or '' }}</textarea></label>
+  <div class="inline-form">
+    <button>Save</button>
+    <a href="{{ url_for('items_index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

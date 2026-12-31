@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Items{% endblock %}
+{% block content %}
+<div class="header-row">
+  <h1>Household items</h1>
+  <a class="button" href="{{ url_for('item_new') }}">+ Add item</a>
+</div>
+
+<form class="filters" method="get">
+  <input name="q" placeholder="Search name, brand, model, room…" value="{{ q }}">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button>Filter</button>
+</form>
+
+<div class="card">
+  {% if items %}
+  <table>
+    <thead><tr><th>Name</th><th>Category</th><th>Location</th><th>Brand / model</th><th>Price</th></tr></thead>
+    <tbody>
+    {% for i in items %}
+      <tr>
+        <td><a href="{{ url_for('item_detail', item_id=i.id) }}">{{ i.name }}</a></td>
+        <td>{{ i.category }}</td>
+        <td>{{ i.location or '' }}</td>
+        <td>{{ [i.brand, i.model]|reject|join(' ') }}</td>
+        <td>{% if i.purchase_price is not none %}${{ "%.2f"|format(i.purchase_price) }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">{{ items|length }} item(s) · recorded purchase value ${{ "%.2f"|format(total_value) }}</p>
+  {% else %}
+  <p class="muted">No items yet. Add appliances, electronics, vehicles and tools to start tracking them.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{
+  "name": "home360",
+  "version": "1.1.0",
+  "description": "Home360 household management by ProServExpress",
+  "author": "ProServExpress",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/index.mjs",
+    "test": "node --test scripts/smoke.mjs",
+    "desktop": "electron .",
+    "package:windows": "npm run build && electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "com.proservexpress.home360",
+    "productName": "Home360",
+    "asar": false,
+    "files": [
+      "desktop/**",
+      "server/**",
+      "dist/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false,
+      "icon": "brand/home360.ico"
+    },
+    "portable": {
+      "artifactName": "Home360-Windows-x64.exe",
+      "unpackDirName": false
+    }
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "express": "^5.3.0",
+    "fflate": "^0.8.4",
+    "lucide-react": "^1.97.0",
+    "multer": "^2.5.0",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=24 <27"
+  },
+  "overrides": {
+    "tar": "8.2.3",
+    "minimatch@10.2.6": "11.0.31",
+    "semver@7.7.4": "7.8.6"
+  }
+}

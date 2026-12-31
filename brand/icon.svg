@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Home360"><defs><linearGradient id="bga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1D70"/><stop offset="1" stop-color="#190F45"/></linearGradient></defs>
+<rect width="256" height="256" rx="58" fill="url(#bga)"/>
+<rect x="6" y="6" width="244" height="244" rx="52" fill="none" stroke="#FF8A5C" stroke-opacity=".35" stroke-width="2"/>
+<path d="M187.1 57.5 A92 92 0 1 1 96.5 41.5" fill="none" stroke="#A995F5" stroke-width="14" stroke-linecap="round"/>
+<path d="M90.1 23.8 L123.2 31.9 L103.0 59.3 Z" fill="#A995F5" stroke="#A995F5" stroke-width="4.9" stroke-linejoin="round"/>
+<g fill="none" stroke="#F7F3FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+<path d="M82 130L128 90L174 130"/><path d="M92 122V170H164V122"/></g>
+<rect x="116" y="148" width="24" height="26" rx="6" fill="#FF8A5C"/></svg>

@@ -1,0 +1,17 @@
+.git/
+.github/
+.verify/
+node_modules/
+dist/
+release/
+data/
+.env
+.env.*
+*.db
+*.sqlite*
+*.dump
+*.log
+*.zip
+*.exe
+__pycache__/
+

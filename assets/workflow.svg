@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 300" role="img" aria-labelledby="title description">
+<title id="title">Home360 household workflow</title><desc id="description">Capture assets and documents, connect them to a property, manage work and expenses, then export insurance reports and plan replacements.</desc>
+<rect width="1040" height="300" rx="24" fill="#f4f7f2"/><g font-family="Segoe UI,Arial,sans-serif">
+<text x="42" y="65" font-size="29" font-weight="700" fill="#24493c">From records to reminders and reports</text>
+<g fill="#fff" stroke="#d8e5d9"><rect x="42" y="101" width="220" height="151" rx="16"/><rect x="288" y="101" width="220" height="151" rx="16"/><rect x="534" y="101" width="220" height="151" rx="16"/><rect x="780" y="101" width="220" height="151" rx="16"/></g>
+<g fill="none" stroke="#4d7861" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M268 176h14m-5-5 5 5-5 5M514 176h14m-5-5 5 5-5 5M760 176h14m-5-5 5 5-5 5"/>
+<path d="M65 136h8l3-5h11l3 5h7v20H65z M86 146a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/>
+<path d="M311 143l15-12 15 12m-26-1v15h22v-15m-16 15v-8h10v8"/>
+<path d="M557 134h31v23h-31z m0 7h31m-23-9v6m15-6v6m-14 12 4 4 8-8"/>
+<path d="M805 131h17l7 7v19h-24z m17 0v7h7m-17 5h11m-11 5h11"/>
+</g>
+<g fill="#24493c" font-size="18" font-weight="700"><text x="65" y="184">Capture</text><text x="311" y="184">Connect</text><text x="557" y="184">Schedule</text><text x="803" y="184">Plan and export</text></g>
+<g fill="#53675b" font-size="13"><text x="65" y="209">Enter an asset or scan a label.</text><text x="65" y="229">Attach receipts and photos.</text>
+<text x="311" y="209">Select the property and link</text><text x="311" y="229">warranties, files and providers.</text>
+<text x="557" y="209">Log work and expenses, then</text><text x="557" y="229">check upcoming due dates.</text>
+<text x="803" y="209">Estimate replacements and</text><text x="803" y="229">save an insurance inventory.</text></g></g></svg>
+

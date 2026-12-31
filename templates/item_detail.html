@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<div class="header-row">
+  <div>
+    <h1>{{ item.name }}</h1>
+    <div class="muted">{{ item.category }}{% if item.location %} · {{ item.location }}{% endif %}</div>
+  </div>
+  <a class="button" href="{{ url_for('item_edit', item_id=item.id) }}">Edit</a>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>Details</h2>
+    <dl>
+      <dt>Brand</dt><dd>{{ item.brand or '—' }}</dd>
+      <dt>Model</dt><dd>{{ item.model or '—' }}</dd>
+      <dt>Serial</dt><dd>{{ item.serial or '—' }}</dd>
+      <dt>Purchased</dt>
+      <dd>{{ item.purchase_date or '—' }}{% if item.purchase_price is not none %} for ${{ "%.2f"|format(item.purchase_price) }}{% endif %}</dd>
+    </dl>
+    {% if item.notes %}<p class="muted">{{ item.notes }}</p>{% endif %}
+    <form method="post" action="{{ url_for('item_delete', item_id=item.id) }}"
+          onsubmit="return confirm('Delete this item and its warranties and maintenance history?')"
+          style="margin-top:16px">
+      <button class="ghost">Delete item</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Warranties</h2>
+    {% if warranties %}
+    <ul class="list">
+      {% for w in warranties %}
+      <li>
+        <div>
+          <strong>{{ w.provider or 'Warranty' }}</strong>
+          <div class="muted">Expires {{ w.expires_on }}{% if w.contact %} · {{ w.contact }}{% endif %}{% if w.notes %} · {{ w.notes }}{% endif %}</div>
+        </div>
+        <div class="right">
+          {% if w.days_left < 0 %}<span class="pill bad">Expired</span>
+          {% elif w.days_left <= 90 %}<span class="pill warn">{{ w.days_left }}d left</span>
+          {% else %}<span class="pill ok">Active</span>{% endif %}
+          <form class="inline" method="post" action="{{ url_for('warranty_delete', warranty_id=w.id) }}">
+            <button class="small ghost">Remove</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No warranties recorded.</p>{% endif %}
+    <form class="inline-form" method="post" action="{{ url_for('warranty_add', item_id=item.id) }}">
+      <label>Provider<input name="provider"></label>
+      <label>Expires *<input type="date" name="expires_on" required></label>
+      <label>Start<input type="date" name="start_date"></label>
+      <label>Contact<input name="contact"></label>
+      <label>Notes<input name="notes"></label>
+      <button>Add warranty</button>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Maintenance</h2>
+  {% if tasks %}
+  <table>
+    <thead><tr><th>Task</th><th>Every</th><th>Last done</th><th>Next due</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tasks %}
+      <tr>
+        <td><strong>{{ t.title }}</strong>{% if t.notes %}<div class="muted">{{ t.notes }}</div>{% endif %}</td>
+        <td>{{ t.interval_days }} days</td>
+        <td>{{ t.last_done or 'never' }}</td>
+        <td>
+          {% if t.state == 'never' %}<span class="pill warn">Due now</span>
+          {% elif t.state == 'overdue' %}<span class="pill bad">{{ -t.days_left }}d overdue</span>
+          {% elif t.state == 'soon' %}<span class="pill warn">{{ t.next_due }}</span>
+          {% else %}<span class="pill ok">{{ t.next_due }}</span>{% endif %}
+        </td>
+        <td class="right">
+          <form class="inline" method="post" action="{{ url_for('task_done', task_id=t.id) }}">
+            <input type="date" name="done_on" value="{{ today }}" style="width:auto">
+            <button class="small">Done</button>
+          </form>
+          <form class="inline" method="post" action="{{ url_for('task_delete', task_id=t.id) }}">
+            <button class="small ghost">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No maintenance tasks yet.</p>{% endif %}
+  <form class="inline-form" method="post" action="{{ url_for('task_add', item_id=item.id) }}">
+    <label>Task *<input name="title" placeholder="e.g. Replace HVAC filter" required></label>
+    <label>Every (days) *<input name="interval_days" type="number" min="1" value="30" required></label>
+    <label>Last done<input type="date" name="last_done"></label>
+    <label>Notes<input name="notes"></label>
+    <button>Add task</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>History</h2>
+  {% if history %}
+  <ul class="list">
+    {% for h in history %}
+    <li><span>{{ h.done_on }} · {{ h.title }}</span>{% if h.notes %}<span class="muted">{{ h.notes }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Nothing completed yet.</p>{% endif %}
+</section>
+{% endblock %}

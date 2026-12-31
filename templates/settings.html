@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+
+<section class="card">
+  <h2>Site colour</h2>
+  <p class="muted">Sets the accent colour used for buttons, links and highlights. It's saved on the server, so every device sees the same colour.</p>
+
+  <form method="post" class="inline-form">
+    <label>Custom colour<input type="color" name="accent" value="{{ accent }}"></label>
+    <button>Save colour</button>
+  </form>
+
+  <h2 style="margin-top:20px">Presets</h2>
+  <div class="swatches">
+    {% for name, hex in presets %}
+    <form method="post">
+      <input type="hidden" name="accent" value="{{ hex }}">
+      <button class="swatch" style="background:{{ hex }}">{{ name }}</button>
+    </form>
+    {% endfor %}
+  </div>
+
+  <form method="post" style="margin-top:16px">
+    <input type="hidden" name="accent" value="reset">
+    <button class="ghost">Reset to default ({{ default }})</button>
+  </form>
+</section>
+{% endblock %}
